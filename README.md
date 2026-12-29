@@ -167,7 +167,7 @@ permettent de les surcharger.
 Le code compile pour `aarch64-apple-darwin` sans modification (vérifié par
 `cargo check --target aarch64-apple-darwin`). Le workflow
 [`.github/workflows/macos.yml`](.github/workflows/macos.yml) compile le binaire
-release sur un runner GitHub **arm64** (`macos-15`, Apple M1), assemble un bundle
+release sur un runner GitHub **arm64** (`macos-latest`, Apple M1), assemble un bundle
 `.app` (`packaging/macos/Info.plist`) et publie un artefact téléchargeable :
 
 1. créer un dépôt GitHub (public : minutes Actions illimitées gratuites) et y

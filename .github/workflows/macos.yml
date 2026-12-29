@@ -1,8 +1,12 @@
 # Build macOS Apple Silicon (arm64) via GitHub Actions.
 #
-# Le runner standard « macos-15 » est une machine arm64 (Apple M1) — voir la doc
-# GitHub « GitHub-hosted runners reference ». Gratuit et illimité pour les dépôts
-# publics (dépôt privé : quota de minutes Actions, macOS compte ×10).
+# « macos-latest » est actuellement un runner standard arm64 (Apple M1) — voir la
+# doc GitHub « GitHub-hosted runners reference » (labels arm64 : macos-latest,
+# macos-15, macos-26, xcode-27). Gratuit et illimité pour les dépôts publics
+# (dépôt privé : quota de minutes Actions, macOS compte ×10).
+#
+# Note : un premier run avec le label « macos-15 » est resté en file plus de
+# 30 min puis a été abandonné par GitHub ; « macos-latest » est utilisé ici.
 #
 # Le workflow compile le binaire release arm64 natif, exécute les tests (à titre
 # informatif, non bloquant), assemble un bundle .app (packaging/macos/Info.plist)
@@ -16,7 +20,7 @@ on:
 
 jobs:
   build-macos-arm64:
-    runs-on: macos-15 # runner standard arm64 (Apple M1)
+    runs-on: macos-latest # runner standard arm64 (Apple M1)
     steps:
       - uses: actions/checkout@v4
 
