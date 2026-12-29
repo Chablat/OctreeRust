@@ -1,0 +1,9 @@
+A_insert_ms=945.1 A_cells=862214 A_nodes=7621593
+C_geo_ms=28.3 C_solid=276698 C_grey=69843
+E_save_ms=175.3 E_load_ms=403.5 E_cells=862214 E_nodes=7621593
+F_stl_ms=296.5 F_triangles=3320376
+G1_cube_ms=56.4 G1_ok=0 G1_centre=00000000,00000000,00000000 G1_cote=00000000
+G2_cube_ms=0.9 G2_ok=1 G2_centre=00000000,00000000,00000000 G2_cote=40000000
+B_demo_ms=204.3 B_cells=64617 B_nodes=153441
+mem_peak_workingset_mb=513.6 mem_workingset_mb=286.0 mem_peak_commit_mb=535.7
+done

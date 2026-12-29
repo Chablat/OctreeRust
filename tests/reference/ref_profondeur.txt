@@ -1,0 +1,11 @@
+prof t1.oct ret=-2
+prof t1plus.oct ret=-2
+prof ref_roundtrip.oct ret=-2
+prof t1plus.nbg ret=6 noeuds=7217 noirs=1587
+prof t1.nbg ret=6 noeuds=7217 noirs=2763
+prof tronque.nbg ret=-2
+prof invalide.nbg ret=-2
+prof vide.nbg ret=-2
+prof profond.nbg ret=-2
+prof racine_code.nbg ret=0 noeuds=1 noirs=1
+prof inexistant.nbg ret=-1

@@ -1,0 +1,7 @@
+test solid=2763 grey=902
+stl ok=1 triangles=33156
+svg ok=1
+svg_t ok=1
+plus solid=1587 grey=902
+stl_plus ok=1 triangles=19044
+svg_plus ok=1

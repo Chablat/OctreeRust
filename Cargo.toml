@@ -1,0 +1,24 @@
+[package]
+name = "octree-rust"
+version = "1.0.0"
+edition = "2021"
+description = "Octree Viewer - port Rust d'OctreeViewer (D. Chablat, LS2N)"
+
+[[bin]]
+name = "OctreeViewerRust"
+path = "src/main.rs"
+
+[dependencies]
+eframe = "0.29"
+egui = "0.29"
+rfd = "0.15"
+image = "0.25"
+rand = "0.8"
+rand_distr = "0.4"
+directories = "5"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = ["Win32_Globalization", "Win32_System_ProcessStatus", "Win32_System_Threading"] }
+
+[profile.release]
+opt-level = 3

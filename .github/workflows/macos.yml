@@ -1,0 +1,51 @@
+# Build macOS Apple Silicon (arm64) via GitHub Actions.
+#
+# Le runner standard « macos-15 » est une machine arm64 (Apple M1) — voir la doc
+# GitHub « GitHub-hosted runners reference ». Gratuit et illimité pour les dépôts
+# publics (dépôt privé : quota de minutes Actions, macOS compte ×10).
+#
+# Le workflow compile le binaire release arm64 natif, exécute les tests (à titre
+# informatif, non bloquant), assemble un bundle .app (packaging/macos/Info.plist)
+# et publie le tout en artefact téléchargeable depuis l'onglet Actions.
+
+name: macOS Apple Silicon
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build-macos-arm64:
+    runs-on: macos-15 # runner standard arm64 (Apple M1)
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installer Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin
+
+      - name: Compiler (release, arm64 natif)
+        run: cargo build --release --locked
+
+      - name: Tests (informatif, non bloquant)
+        run: cargo test --release --locked
+        continue-on-error: true
+
+      - name: Assembler le bundle .app
+        run: |
+          set -e
+          APP=OctreeViewerRust.app
+          rm -rf "$APP" OctreeViewerRust-macos-arm64.zip
+          mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+          cp target/release/OctreeViewerRust "$APP/Contents/MacOS/"
+          cp packaging/macos/Info.plist "$APP/Contents/Info.plist"
+          ditto -c -k --keepParent "$APP" OctreeViewerRust-macos-arm64.zip
+
+      - name: Publier les artefacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: OctreeViewerRust-macos-arm64
+          path: |
+            target/release/OctreeViewerRust
+            OctreeViewerRust-macos-arm64.zip
