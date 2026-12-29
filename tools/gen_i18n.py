@@ -6,13 +6,10 @@ Usage (depuis la racine du projet OctreeRust) :
     py tools/gen_i18n.py [--cpp CHEMIN] [--traductions CHEMIN] [--out CHEMIN]
 
 Sans argument, les chemins par défaut sont relatifs à la racine du projet,
-déduite de l'emplacement de ce script ; plusieurs dispositions sont essayées
-(le projet peut être dans Octree\ ou déplacé sous Programmation\Rust\) :
-    <projet>/../src/main_octree.cpp              appels Tr(L"français", L"english")
-    <projet>/../../Octree/src/main_octree.cpp    (repli si projet sous Rust\)
-    <projet>/../inc/Traductions.h                table { anglais (clé), allemand, chinois }
-    <projet>/../../Octree/inc/Traductions.h      (repli si projet sous Rust\)
-    <projet>/src/i18n.rs                         fichier généré
+déduite de l'emplacement de ce script (le projet peut donc être déplacé) :
+    <projet>/../src/main_octree.cpp   appels Tr(L"français", L"english")
+    <projet>/../inc/Traductions.h     table { anglais (clé), allemand, chinois }
+    <projet>/src/i18n.rs              fichier généré
 
 Les échappements Unicode du C++ (\\uXXXX) sont décodés en vraie unicode UTF-8
 dans le fichier Rust généré.
@@ -227,28 +224,6 @@ pub fn detect_windows_lang() -> Lang {
 '''
 
 
-def _first_existing(candidates) -> Path:
-    """Premier chemin existant parmi les candidats (sinon le premier)."""
-    for c in candidates:
-        if c.is_file():
-            return c
-    return candidates[0]
-
-
-def _default_cpp() -> Path:
-    return _first_existing([
-        ROOT.parent / "src" / "main_octree.cpp",                  # projet dans Octree\
-        ROOT.parent.parent / "Octree" / "src" / "main_octree.cpp",  # projet sous Rust\
-    ])
-
-
-def _default_traductions() -> Path:
-    return _first_existing([
-        ROOT.parent / "inc" / "Traductions.h",
-        ROOT.parent.parent / "Octree" / "inc" / "Traductions.h",
-    ])
-
-
 def main() -> int:
     # Console Windows : affichage UTF-8 pour les textes accentués / chinois.
     for stream in (sys.stdout, sys.stderr):
@@ -257,9 +232,9 @@ def main() -> int:
 
     ap = argparse.ArgumentParser(
         description="Régénère src/i18n.rs depuis main_octree.cpp et Traductions.h.")
-    ap.add_argument("--cpp", default=str(_default_cpp()),
-                    help="source C++ contenant les appels Tr(fr, en)")
-    ap.add_argument("--traductions", default=str(_default_traductions()),
+    ap.add_argument("--cpp", default=str(ROOT.parent / "src" / "main_octree.cpp",
+                    ), help="source C++ contenant les appels Tr(fr, en)")
+    ap.add_argument("--traductions", default=str(ROOT.parent / "inc" / "Traductions.h"),
                     help="en-tête C++ contenant la table { anglais, allemand, chinois }")
     ap.add_argument("--out", default=str(ROOT / "src" / "i18n.rs"),
                     help="fichier Rust à régénérer")

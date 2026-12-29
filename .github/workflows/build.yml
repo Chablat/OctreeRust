@@ -1,0 +1,80 @@
+# Build multi-plateforme : Windows x64 (MSVC) + macOS Apple Silicon (arm64).
+#
+# Meme code source pour les deux OS (port multiplateforme egui/eframe).
+# - Windows : runner standard windows-latest (MSVC x64) — artefact exe + zip.
+# - macOS   : runner standard arm64 « macos-latest » (Apple M1) — artefact binaire + .app.
+# Gratuit et illimite pour les depots publics (prive : quota Actions, macOS compte x10).
+#
+# Les tests de validation croisee C++/Rust sont executes a titre informatif
+# (continue-on-error) pour ne pas bloquer la publication des artefacts.
+
+name: Build Windows + macOS arm64
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest # runner standard x64 MSVC
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installer Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Compiler (release, MSVC x64)
+        run: cargo build --release --locked
+
+      - name: Tests (informatif, non bloquant)
+        run: cargo test --release --locked
+        continue-on-error: true
+
+      - name: Empaqueter l'exe
+        shell: pwsh
+        run: Compress-Archive -Path target/release/OctreeViewerRust.exe -DestinationPath OctreeViewerRust-windows-x64.zip -Force
+
+      - name: Publier les artefacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: OctreeViewerRust-windows-x64
+          path: |
+            target/release/OctreeViewerRust.exe
+            OctreeViewerRust-windows-x64.zip
+
+  build-macos-arm64:
+    runs-on: macos-latest # runner standard arm64 (Apple M1)
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installer Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin
+
+      - name: Compiler (release, arm64 natif)
+        run: cargo build --release --locked
+
+      - name: Tests (informatif, non bloquant)
+        run: cargo test --release --locked
+        continue-on-error: true
+
+      - name: Assembler le bundle .app
+        run: |
+          set -e
+          APP=OctreeViewerRust.app
+          rm -rf "$APP" OctreeViewerRust-macos-arm64.zip
+          mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+          cp target/release/OctreeViewerRust "$APP/Contents/MacOS/"
+          cp packaging/macos/Info.plist "$APP/Contents/Info.plist"
+          ditto -c -k --keepParent "$APP" OctreeViewerRust-macos-arm64.zip
+
+      - name: Publier les artefacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: OctreeViewerRust-macos-arm64
+          path: |
+            target/release/OctreeViewerRust
+            OctreeViewerRust-macos-arm64.zip

@@ -162,18 +162,27 @@ permettent de les surcharger.
 - Clavier : `Ctrl+N` démo, `Ctrl+O` ouvrir, `Ctrl+1..6` vues standard
   (face, derrière, droite, gauche, dessus, dessous)
 
-## Build macOS Apple Silicon (GitHub Actions)
+## Build Windows + macOS (GitHub Actions)
 
-Le code compile pour `aarch64-apple-darwin` sans modification (vérifié par
+Le meme code compile pour Windows x64 et `aarch64-apple-darwin` (verifie par
 `cargo check --target aarch64-apple-darwin`). Le workflow
-[`.github/workflows/macos.yml`](.github/workflows/macos.yml) compile le binaire
-release sur un runner GitHub **arm64** (`macos-latest`, Apple M1), assemble un bundle
-`.app` (`packaging/macos/Info.plist`) et publie un artefact téléchargeable :
+[`.github/workflows/build.yml`](.github/workflows/build.yml) comporte deux jobs :
 
-1. créer un dépôt GitHub (public : minutes Actions illimitées gratuites) et y
-   pousser ce projet ;
-2. l'onglet **Actions** exécute le workflow à chaque push ;
-3. télécharger l'artefact `OctreeViewerRust-macos-arm64` (binaire + `.app` zippé).
+- **`build-windows`** (runner `windows-latest`, MSVC x64) : compile l'exe release,
+  execute les tests, publie l'artefact `OctreeViewerRust-windows-x64` (exe + zip) ;
+- **`build-macos-arm64`** (runner `macos-latest`, Apple M1 arm64) : compile le
+  binaire release, assemble un bundle `.app` (`packaging/macos/Info.plist`),
+  publie l'artefact `OctreeViewerRust-macos-arm64` (binaire + .app zippé).
 
-Sur le Mac, l'app n'étant pas signée/notarisée, Gatekeeper peut demander une
-confirmation : clic droit → **Ouvrir**, ou `xattr -cr OctreeViewerRust.app`.
+Pour comparer la compilation GitHub a la compilation locale Windows :
+`cargo build --release` dans le dossier du projet produit
+`target\release\OctreeViewerRust.exe` ; telechargez l'artefact
+`OctreeViewerRust-windows-x64` depuis l'onglet Actions et comparez tailles /
+empreintes (`certutil -hashfile <exe> SHA256`). Les empreintes peuvent differer
+(car chemins de build embarques) ; pour des binaires reproductibles au bit pres,
+ajouter `--remap-path-prefix` cote local et CI.
+
+Telechargement : onglet **Actions** → ouvrir le run → section **Artifacts** →
+cliquer sur l'artefact voulu (connexion GitHub requise). Sur le Mac, l'app n'etant
+pas signee/notariee, Gatekeeper peut demander une confirmation au premier lancement :
+clic droit → **Ouvrir**, ou `xattr -cr OctreeViewerRust.app`.
